@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Transaksi Lynk.id — Ria S.Farm</title>
+<style>
+  :root {
+    --teal: #1A6B6B;
+    --gold: #B8A800;
+    --aqua: #E8F4F4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(180deg, #E8F4F4 0%, #F7FBFB 100%);
+    margin: 0;
+    padding: 20px;
+    color: #2a3e3e;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--teal);
+    letter-spacing: -0.3px;
+  }
+  .header p { margin: 4px 0 0; font-size: 13px; color: #5a7a7a; }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .status-dot.online { background: #2fa86a; }
+  .status-dot.offline { background: #c85050; }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #c8e0e0;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .summary-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(26,107,107,0.08);
+    border: 1px solid #eef5f5;
+  }
+  .summary-card.highlight { background: var(--teal); border: none; }
+  .summary-label { font-size: 12px; font-weight: 600; color: #5a7a7a; margin-bottom: 6px; }
+  .summary-card.highlight .summary-label { color: #cfe8e8; }
+  .summary-value { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: var(--teal); }
+  .summary-card.highlight .summary-value { color: #fff; }
+  .summary-card.gold .summary-value { color: var(--gold); }
+  .summary-sub { font-size: 11px; color: #9ab5b5; margin-top: 2px; }
+  .summary-card.highlight .summary-sub { color: #a9d0d0; }
+
+  .paste-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(26,107,107,0.08);
+    border: 1.5px solid var(--gold);
+  }
+  .paste-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .paste-box-header span { font-size: 13px; font-weight: 700; color: var(--teal); }
+  .paste-box-header button {
+    background: none; border: none; color: var(--teal);
+    font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .paste-box p { font-size: 11.5px; color: #7a9a9a; margin: 0 0 8px; }
+  .paste-box code { background: #f0f7f7; padding: 1px 4px; border-radius: 4px; }
+  textarea, input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #d6e8e8;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea { font-family: monospace; font-size: 12px; resize: vertical; }
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 16px;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .btn-gold { background: var(--gold); color: #fff; margin-top: 8px; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-outline {
+    background: #fff; border: 1px solid #c8e0e0; color: var(--teal);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .add-btn-row { margin-bottom: 14px; }
+
+  .form-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(26,107,107,0.08);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .form-box label { font-size: 11px; font-weight: 600; color: #5a7a7a; display: block; margin-bottom: 4px; }
+  .form-box .field-save { display: flex; align-items: flex-end; }
+  .form-box .field-save button { width: 100%; }
+
+  .error-box {
+    background: #fdecec; color: #b03030;
+    padding: 10px 14px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 14px;
+  }
+
+  .table-wrap {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(26,107,107,0.08);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead tr { background: var(--teal); }
+  th { padding: 10px; text-align: left; color: #fff; font-weight: 700; white-space: nowrap; }
+  td { padding: 9px 10px; white-space: nowrap; color: #2a3e3e; }
+  tbody tr:nth-child(even) { background: #F7FBFB; }
+  tbody tr { border-bottom: 1px solid #eef5f5; }
+  tfoot tr { background: var(--aqua); font-weight: 800; }
+  tfoot td { padding: 12px 10px; color: var(--teal); }
+  .empty-row td { padding: 30px; text-align: center; color: #888; }
+  .del-btn { background: none; border: none; cursor: pointer; color: #c85050; padding: 4px; font-size: 14px; }
+  .hari-cell { display: inline-flex; align-items: center; gap: 4px; color: var(--teal); }
+
+  .footer-note { text-align: center; font-size: 11px; color: #9ab5b5; margin-top: 16px; }
+  .setup-banner {
+    background: #fff3cd; border: 1px solid #ffe08a; color: #7a5c00;
+    padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>📊 Dashboard Transaksi Lynk.id</h1>
+      <p>Ria S.Farm — Produk Digital</p>
+    </div>
+    <div class="status-pill">
+      <span id="statusDot" class="status-dot offline"></span>
+      <span id="statusText">Menghubungkan...</span>
+    </div>
+  </div>
+
+  <div id="setupBanner" class="setup-banner" style="display:none;">
+    ⚠️ Belum terhubung ke Firestore. Cek kembali firebaseConfig di bagian atas file ini, dan pastikan Firestore Database sudah dibuat.
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-label">Total Transaksi</div>
+      <div class="summary-value" id="sumCount">0</div>
+      <div class="summary-sub" id="sumQty">0 item terjual</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Total Kotor</div>
+      <div class="summary-value" id="sumGross">Rp 0</div>
+      <div class="summary-sub">Sebelum potongan fee</div>
+    </div>
+    <div class="summary-card gold">
+      <div class="summary-label">Fee Lynk.id (5%)</div>
+      <div class="summary-value" id="sumFee">Rp 0</div>
+      <div class="summary-sub">Dipotong otomatis</div>
+    </div>
+    <div class="summary-card highlight">
+      <div class="summary-label">Total Nett (Cair)</div>
+      <div class="summary-value" id="sumNett">Rp 0</div>
+      <div class="summary-sub">Yang kamu terima</div>
+    </div>
+  </div>
+
+  <div id="errorBox" class="error-box" style="display:none;"></div>
+
+  <div class="paste-box">
+    <div class="paste-box-header">
+      <span>⚡ Tempel Cepat (dari hasil baca screenshot)</span>
+      <button id="togglePaste">Sembunyikan</button>
+    </div>
+    <div id="pasteContent">
+      <p>
+        Tempel 1 baris per transaksi, format: <code>Tanggal | Jam | Email | HP | Item | Qty | Harga</code><br/>
+        Contoh: <code>2026-06-21 | 13:09 | delima@gmail.com | 0857xxx | Resep + Kalori | 1 | 49000</code>
+      </p>
+      <textarea id="pasteText" rows="3" placeholder="2026-06-21 | 13:09 | delima@gmail.com | 0857xxx | Resep + Kalori | 1 | 49000"></textarea>
+      <button class="btn btn-gold" id="pasteAddBtn">Tambahkan ke Dashboard</button>
+    </div>
+  </div>
+
+  <div class="add-btn-row">
+    <button class="btn btn-outline" id="toggleFormBtn">+ Tambah Transaksi Manual</button>
+  </div>
+
+  <div class="form-box" id="formBox" style="display:none;">
+    <div>
+      <label>Tanggal*</label>
+      <input type="date" id="fTanggal" />
+    </div>
+    <div>
+      <label>Jam</label>
+      <input type="time" id="fJam" />
+    </div>
+    <div>
+      <label>Email Customer</label>
+      <input type="text" id="fEmail" placeholder="customer@email.com" />
+    </div>
+    <div>
+      <label>No. HP</label>
+      <input type="text" id="fHp" placeholder="08xxxxxxxxxx" />
+    </div>
+    <div>
+      <label>Nama Item*</label>
+      <input type="text" id="fItem" placeholder="Web App Resep + Kalori" />
+    </div>
+    <div>
+      <label>Qty</label>
+      <input type="number" id="fQty" min="1" value="1" />
+    </div>
+    <div>
+      <label>Harga (per item)*</label>
+      <input type="number" id="fHarga" min="0" placeholder="49000" />
+    </div>
+    <div class="field-save">
+      <button class="btn btn-gold" id="formSaveBtn">Simpan</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th><th>Hari</th><th>Jam</th><th>Email</th><th>No. HP</th>
+            <th>Item</th><th>Qty</th><th>Harga</th><th>Fee 5%</th><th>Nett</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="txTableBody">
+          <tr class="empty-row"><td colspan="11">Memuat data...</td></tr>
+        </tbody>
+        <tfoot id="txTableFoot" style="display:none;">
+          <tr>
+            <td colspan="6">TOTAL</td>
+            <td id="footQty">0</td>
+            <td id="footGross">Rp 0</td>
+            <td id="footFee">Rp 0</td>
+            <td id="footNett" style="font-size:13.5px;">Rp 0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <p class="footer-note">⭐ Yang penting kamu tahu ilmunya. — Data sinkron otomatis lewat Firestore di semua device.</p>
+</div>
+
+<!-- Firebase SDK (CDN, no npm install needed) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, deleteDoc, doc,
+    onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ====== ISI CONFIG FIREBASE KAMU DI SINI ======
+  const firebaseConfig = {
+    apiKey: "AIzaSyDb8PoYHI3K2ygQ8XfGXA336n_xARb3hIw",
+    authDomain: "rias-farm-dashboard.firebaseapp.com",
+    projectId: "rias-farm-dashboard",
+    storageBucket: "rias-farm-dashboard.firebasestorage.app",
+    messagingSenderId: "282234714601",
+    appId: "1:282234714601:web:df73e0c01cbdebf4e5b378"
+  };
+  // ===============================================
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const txCol = collection(db, "transactions");
+
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const setupBanner = document.getElementById("setupBanner");
+  const errorBox = document.getElementById("errorBox");
+  const tbody = document.getElementById("txTableBody");
+  const tfoot = document.getElementById("txTableFoot");
+
+  function formatRupiah(num) {
+    if (isNaN(num)) return "Rp 0";
+    return "Rp " + Math.round(num).toLocaleString("id-ID");
+  }
+
+  const HARI_ID = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  function getHari(dateStr) {
+    if (!dateStr) return "-";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return "-";
+    return HARI_ID[d.getDay()];
+  }
+
+  function showError(msg) {
+    errorBox.style.display = "block";
+    errorBox.textContent = msg;
+    setTimeout(() => { errorBox.style.display = "none"; }, 5000);
+  }
+
+  const FEE_RATE = 0.05;
+
+  function render(docs) {
+    if (docs.length === 0) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Belum ada transaksi. Tambahkan manual atau kirim screenshot ke chat Claude.</td></tr>';
+      tfoot.style.display = "none";
+      updateSummary(0,0,0,0,0);
+      return;
+    }
+    let rows = "";
+    let totalGross = 0, totalFee = 0, totalNett = 0, totalQty = 0;
+    docs.forEach(d => {
+      const t = d.data;
+      const gross = (Number(t.harga)||0) * (Number(t.qty)||1);
+      const fee = gross * FEE_RATE;
+      const nett = gross - fee;
+      totalGross += gross; totalFee += fee; totalNett += nett; totalQty += (Number(t.qty)||0);
+      rows += `<tr>
+        <td>${t.tanggal||"-"}</td>
+        <td><span class="hari-cell">📅 ${getHari(t.tanggal)}</span></td>
+        <td>${t.jam||"-"}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;">${t.email||"-"}</td>
+        <td>${t.hp||"-"}</td>
+        <td style="font-weight:600;">${t.item||"-"}</td>
+        <td>${t.qty||1}</td>
+        <td>${formatRupiah(gross)}</td>
+        <td style="color:var(--gold);">-${formatRupiah(fee)}</td>
+        <td style="font-weight:700;color:var(--teal);">${formatRupiah(nett)}</td>
+        <td><button class="del-btn" data-id="${d.id}" title="Hapus">🗑️</button></td>
+      </tr>`;
+    });
+    tbody.innerHTML = rows;
+    tfoot.style.display = "";
+    document.getElementById("footQty").textContent = totalQty;
+    document.getElementById("footGross").textContent = formatRupiah(totalGross);
+    document.getElementById("footFee").textContent = "-" + formatRupiah(totalFee);
+    document.getElementById("footNett").textContent = formatRupiah(totalNett);
+    updateSummary(docs.length, totalQty, totalGross, totalFee, totalNett);
+
+    document.querySelectorAll(".del-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Hapus transaksi ini?")) return;
+        try {
+          await deleteDoc(doc(db, "transactions", btn.dataset.id));
+        } catch (e) {
+          showError("Gagal menghapus: " + e.message);
+        }
+      });
+    });
+  }
+
+  function updateSummary(count, qty, gross, fee, nett) {
+    document.getElementById("sumCount").textContent = count;
+    document.getElementById("sumQty").textContent = qty + " item terjual";
+    document.getElementById("sumGross").textContent = formatRupiah(gross);
+    document.getElementById("sumFee").textContent = formatRupiah(fee);
+    document.getElementById("sumNett").textContent = formatRupiah(nett);
+  }
+
+  // Real-time listener
+  try {
+    const q = query(txCol, orderBy("tanggal", "desc"));
+    onSnapshot(q, (snapshot) => {
+      statusDot.className = "status-dot online";
+      statusText.textContent = "Tersambung — sinkron real-time";
+      const docs = [];
+      snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
+      render(docs);
+    }, (err) => {
+      statusDot.className = "status-dot offline";
+      statusText.textContent = "Gagal terhubung";
+      setupBanner.style.display = "block";
+      showError("Error koneksi Firestore: " + err.message);
+    });
+  } catch (e) {
+    statusDot.className = "status-dot offline";
+    statusText.textContent = "Konfigurasi belum diisi";
+    setupBanner.style.display = "block";
+  }
+
+  // Add via form
+  document.getElementById("toggleFormBtn").addEventListener("click", () => {
+    const box = document.getElementById("formBox");
+    box.style.display = box.style.display === "none" ? "grid" : "none";
+  });
+
+  document.getElementById("formSaveBtn").addEventListener("click", async () => {
+    const tanggal = document.getElementById("fTanggal").value;
+    const jam = document.getElementById("fJam").value;
+    const email = document.getElementById("fEmail").value;
+    const hp = document.getElementById("fHp").value;
+    const item = document.getElementById("fItem").value;
+    const qty = Number(document.getElementById("fQty").value) || 1;
+    const harga = Number(document.getElementById("fHarga").value) || 0;
+
+    if (!tanggal || !item || !harga) {
+      showError("Tanggal, Item, dan Harga wajib diisi.");
+      return;
+    }
+    try {
+      await addDoc(txCol, { tanggal, jam, email, hp, item, qty, harga, createdAt: serverTimestamp() });
+      document.getElementById("fTanggal").value = "";
+      document.getElementById("fJam").value = "";
+      document.getElementById("fEmail").value = "";
+      document.getElementById("fHp").value = "";
+      document.getElementById("fItem").value = "";
+      document.getElementById("fQty").value = "1";
+      document.getElementById("fHarga").value = "";
+      document.getElementById("formBox").style.display = "none";
+    } catch (e) {
+      showError("Gagal menyimpan: " + e.message);
+    }
+  });
+
+  // Add via paste
+  document.getElementById("togglePaste").addEventListener("click", () => {
+    const content = document.getElementById("pasteContent");
+    const btn = document.getElementById("togglePaste");
+    if (content.style.display === "none") {
+      content.style.display = "block";
+      btn.textContent = "Sembunyikan";
+    } else {
+      content.style.display = "none";
+      btn.textContent = "Tampilkan";
+    }
+  });
+
+  document.getElementById("pasteAddBtn").addEventListener("click", async () => {
+    const text = document.getElementById("pasteText").value;
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+    if (lines.length === 0) {
+      showError("Tempel data dulu sebelum menambahkan.");
+      return;
+    }
+    let added = 0;
+    for (const line of lines) {
+      const parts = line.split("|").map(p => p.trim());
+      if (parts.length < 7) continue;
+      const [tanggal, jam, email, hp, item, qty, harga] = parts;
+      if (!tanggal || !item) continue;
+      try {
+        await addDoc(txCol, {
+          tanggal, jam, email, hp, item,
+          qty: Number(qty) || 1,
+          harga: Number(harga) || 0,
+          createdAt: serverTimestamp()
+        });
+        added++;
+      } catch (e) {
+        showError("Gagal menyimpan salah satu baris: " + e.message);
+      }
+    }
+    if (added === 0) {
+      showError('Format tidak dikenali. Pastikan format: Tanggal | Jam | Email | HP | Item | Qty | Harga (pisahkan dengan tanda "|")');
+    } else {
+      document.getElementById("pasteText").value = "";
+    }
+  });
+</script>
+</body>
+</html>
